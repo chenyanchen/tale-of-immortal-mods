@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a1412"/>
+      <stop offset="1" stop-color="#0f0606"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="0.5" cy="0.36" r="0.5">
+      <stop offset="0" stop-color="#f59e0b" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bag" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b45309"/>
+      <stop offset="1" stop-color="#78350f"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="10" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <rect width="1024" height="1024" fill="url(#halo)"/>
+
+  <!-- items bursting out, rarity colours white to red -->
+  <g filter="url(#glow)" stroke="#0f0606" stroke-opacity="0.4" stroke-width="3">
+    <rect x="236" y="286" width="84" height="84" rx="18" fill="#e5e7eb" transform="rotate(-18 278 328)"/>
+    <rect x="306" y="150" width="84" height="84" rx="18" fill="#4ade80" transform="rotate(-10 348 192)"/>
+    <rect x="420" y="88"  width="84" height="84" rx="18" fill="#60a5fa" transform="rotate(-4 462 130)"/>
+    <rect x="534" y="96"  width="84" height="84" rx="18" fill="#c084fc" transform="rotate(6 576 138)"/>
+    <rect x="642" y="164" width="84" height="84" rx="18" fill="#fb923c" transform="rotate(12 684 206)"/>
+    <rect x="704" y="300" width="84" height="84" rx="18" fill="#f87171" transform="rotate(20 746 342)"/>
+  </g>
+
+  <!-- open pouch -->
+  <ellipse cx="512" cy="306" rx="120" ry="30" fill="#451a03"/>
+  <path d="M392 306 C350 380 330 470 372 528 C410 580 614 580 652 528 C694 470 674 380 632 306 Z" fill="url(#bag)"/>
+  <path d="M400 330 Q512 360 624 330" fill="none" stroke="#fbbf24" stroke-width="10" stroke-linecap="round"/>
+  <ellipse cx="512" cy="306" rx="120" ry="30" fill="none" stroke="#fbbf24" stroke-width="6"/>
+
+  <text x="512" y="720" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-weight="900" font-size="124" fill="#ffffff" letter-spacing="10">击杀全掉落</text>
+
+  <g font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-weight="600" font-size="40" fill="#fef3c7" text-anchor="middle">
+    <g fill="#3b1a0d" stroke="#f59e0b" stroke-opacity="0.6" stroke-width="2">
+      <rect x="112" y="780" width="380" height="76" rx="38"/>
+      <rect x="532" y="780" width="380" height="76" rx="38"/>
+      <rect x="112" y="880" width="380" height="76" rx="38"/>
+      <rect x="532" y="880" width="380" height="76" rx="38"/>
+    </g>
+    <text x="302" y="832">背包物品全掉</text>
+    <text x="722" y="832">整组掉落不拆分</text>
+    <text x="302" y="932">仅限玩家击杀</text>
+    <text x="722" y="932">剧情物品不受影响</text>
+  </g>
+</svg>

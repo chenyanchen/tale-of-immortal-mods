@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b3b33"/>
+      <stop offset="1" stop-color="#04130f"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="0.5" cy="0.36" r="0.5">
+      <stop offset="0" stop-color="#10b981" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#10b981" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="16" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <rect width="1024" height="1024" fill="url(#halo)"/>
+
+  <!-- player's request (left, muted) -->
+  <path d="M132 214 h292 a36 36 0 0 1 36 36 v104 a36 36 0 0 1 -36 36 h-216 l-48 44 v-44 h-28 a36 36 0 0 1 -36 -36 v-104 a36 36 0 0 1 36 -36 z" fill="#134e43" stroke="#2dd4bf" stroke-opacity="0.35" stroke-width="3"/>
+  <g fill="#5eead4" opacity="0.7">
+    <circle cx="226" cy="302" r="14"/><circle cx="278" cy="302" r="14"/><circle cx="330" cy="302" r="14"/>
+  </g>
+
+  <!-- NPC's answer (right, glowing check) -->
+  <g filter="url(#glow)">
+    <path d="M500 300 h356 a44 44 0 0 1 44 44 v150 a44 44 0 0 1 -44 44 h-40 v56 l-62 -56 h-254 a44 44 0 0 1 -44 -44 v-150 a44 44 0 0 1 44 -44 z" fill="#10b981"/>
+  </g>
+  <path d="M600 420 l56 56 l112 -112" fill="none" stroke="#ffffff" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <text x="512" y="720" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-weight="900" font-size="124" fill="#ffffff" letter-spacing="6">交互必定成功</text>
+
+  <g font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-weight="600" font-size="40" fill="#d1fae5" text-anchor="middle">
+    <g fill="#0d3d33" stroke="#34d399" stroke-opacity="0.6" stroke-width="2">
+      <rect x="112" y="780" width="380" height="76" rx="38"/>
+      <rect x="532" y="780" width="380" height="76" rx="38"/>
+      <rect x="112" y="880" width="380" height="76" rx="38"/>
+      <rect x="532" y="880" width="380" height="76" rx="38"/>
+    </g>
+    <text x="302" y="832">请求一律同意</text>
+    <text x="722" y="832">结拜 / 道侣 / 拜师</text>
+    <text x="302" y="932">偷窃必成不被发现</text>
+    <text x="722" y="932">被拒不扣好感</text>
+  </g>
+</svg>

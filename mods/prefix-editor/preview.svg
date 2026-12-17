@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" font-family="PingFang SC, Hiragino Sans GB, sans-serif">
+  <rect width="1024" height="1024" fill="#131419"/>
+
+  <text x="512" y="142" text-anchor="middle" font-size="96" font-weight="500" fill="#f2c96b">功法词条修改</text>
+  <text x="512" y="218" text-anchor="middle" font-size="36" fill="#9aa0ab">参悟界面内 · 一键替换 / 调品质 / 满红</text>
+
+  <!-- panel -->
+  <rect x="74" y="271" width="877" height="680" rx="16" fill="#1c1e26" stroke="#c9a45a" stroke-width="3"/>
+
+  <!-- toolbar -->
+  <g font-size="32" text-anchor="middle" fill="#ffffff">
+    <rect x="100" y="298" width="195" height="60" rx="8" fill="#2f6b4a"/>
+    <text x="197" y="339">+ 添加词条</text>
+    <rect x="310" y="298" width="165" height="60" rx="8" fill="#8f3632"/>
+    <text x="392" y="339">全部满红</text>
+    <rect x="490" y="298" width="105" height="60" rx="8" fill="#454b57"/>
+    <text x="542" y="339">撤销</text>
+  </g>
+
+  <!-- quality -->
+  <text x="100" y="428" font-size="32" fill="#9aa0ab">词条品质</text>
+  <g font-size="32" text-anchor="middle">
+    <g fill="#2c313c">
+      <rect x="262" y="390" width="83" height="58" rx="8"/>
+      <rect x="356" y="390" width="83" height="58" rx="8"/>
+      <rect x="450" y="390" width="83" height="58" rx="8"/>
+      <rect x="544" y="390" width="83" height="58" rx="8"/>
+      <rect x="638" y="390" width="83" height="58" rx="8"/>
+    </g>
+    <rect x="733" y="391" width="81" height="56" rx="8" fill="#6b5433" stroke="#f2c96b" stroke-width="3"/>
+    <text x="303" y="430" fill="#e5e7eb">白</text>
+    <text x="397" y="430" fill="#4ade80">绿</text>
+    <text x="491" y="430" fill="#60a5fa">蓝</text>
+    <text x="585" y="430" fill="#c084fc">紫</text>
+    <text x="679" y="430" fill="#fb923c">橙</text>
+    <text x="773" y="430" fill="#f87171">红</text>
+  </g>
+
+  <!-- value slider -->
+  <text x="100" y="510" font-size="32" fill="#9aa0ab">档内数值</text>
+  <rect x="262" y="493" width="530" height="16" rx="8" fill="#d8ad55"/>
+  <rect x="772" y="480" width="22" height="42" rx="5" fill="#f7dc8f"/>
+  <text x="815" y="510" font-size="32" fill="#f2c96b">100%</text>
+
+  <!-- prefix rows -->
+  <g font-size="34">
+    <rect x="100" y="556" width="825" height="67" rx="6" fill="#544828"/>
+    <text x="122" y="600"><tspan fill="#e5c07b" font-size="30">[当前]</tspan><tspan fill="#f87171" dx="12">技能伤害提高 30%</tspan></text>
+    <g fill="#262935">
+      <rect x="100" y="634" width="825" height="67" rx="6"/>
+      <rect x="100" y="712" width="825" height="67" rx="6"/>
+      <rect x="100" y="790" width="825" height="67" rx="6"/>
+      <rect x="100" y="868" width="825" height="67" rx="6"/>
+    </g>
+    <text x="122" y="678" fill="#f87171">冷却时间减少 20%</text>
+    <text x="122" y="756" fill="#fbbf24">命中后回复 8% 灵力</text>
+    <text x="122" y="834" fill="#c084fc">攻击范围扩大 25%</text>
+    <text x="122" y="912" fill="#f87171">暴击伤害提高 40%</text>
+  </g>
+</svg>
