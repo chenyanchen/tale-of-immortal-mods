@@ -1072,6 +1072,8 @@ namespace PrefixEditor
                     _parsed.Prefixes.Add(entry);
                     toast = "已添加新词条";
                 }
+                if (_otherSlotNumbers.Contains(_selectedItem.number))
+                    toast += "（叠加时条件/门槛数值也会叠加，可能更难触发）";
 
                 var vals = PrefixValuesCodec.Build(_parsed);
                 CloseModal();
