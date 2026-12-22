@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b1d0b"/>
+      <stop offset="1" stop-color="#130904"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="0.5" cy="0.34" r="0.5">
+      <stop offset="0" stop-color="#f59e0b" stop-opacity="0.42"/>
+      <stop offset="1" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="14" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <rect width="1024" height="1024" fill="url(#halo)"/>
+
+  <!-- three fate cards: the middle one picked -->
+  <g stroke-width="4">
+    <rect x="150" y="170" width="200" height="300" rx="22" fill="#3a2410" stroke="#a16207" stroke-opacity="0.6"/>
+    <rect x="674" y="170" width="200" height="300" rx="22" fill="#3a2410" stroke="#a16207" stroke-opacity="0.6"/>
+    <g filter="url(#glow)">
+      <rect x="392" y="130" width="240" height="360" rx="26" fill="#f59e0b"/>
+    </g>
+  </g>
+  <g fill="#d97706" opacity="0.55">
+    <circle cx="250" cy="320" r="44"/><circle cx="774" cy="320" r="44"/>
+  </g>
+  <path d="M452 310 l46 46 l92 -92" fill="none" stroke="#ffffff" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <text x="512" y="660" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-weight="900" font-size="124" fill="#ffffff" letter-spacing="6">逆天改命修改</text>
+
+  <g font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-weight="600" font-size="40" fill="#fef3c7" text-anchor="middle">
+    <g fill="#3d230c" stroke="#fbbf24" stroke-opacity="0.6" stroke-width="2">
+      <rect x="112" y="760" width="380" height="76" rx="38"/>
+      <rect x="532" y="760" width="380" height="76" rx="38"/>
+      <rect x="112" y="860" width="380" height="76" rx="38"/>
+      <rect x="532" y="860" width="380" height="76" rx="38"/>
+    </g>
+    <text x="302" y="812">随时更换 / 移除</text>
+    <text x="722" y="812">每个境界一条</text>
+    <text x="302" y="912">候选同原版突破</text>
+    <text x="722" y="912">互斥与升级链保留</text>
+  </g>
+</svg>

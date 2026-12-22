@@ -16,6 +16,8 @@
   - 发布到创意工坊：同上，构建命令换成 `mods/auto-homing/build.sh --workshop MOD_xxxxxx`。
 - **功法词条修改**（[PrefixEditor.cs](mods/prefix-editor/PrefixEditor.cs)）：在功法「参悟」界面点顶部「修改词条」或任意一条词条，打开修改窗口，支持武技、绝技、身法、神通与心法。左侧列出全部词条（可添加、删除、全部拉满、还原），中间是该功法的合法词条池（可搜索，点击即替换），右侧调整品质（白–红）与档内数值（1%–100%）；所有改动先记在草稿里，点「保存修改」才写入，并同步刷新已装备功法属性。界面直接取用游戏本体素材，窗口打开时屏蔽大地图快捷键。运行 `mods/prefix-editor/build.sh --install` 编译并安装到游戏 `Mods/` 目录，删除 `Mods/PrefixEditor.dll` 即可卸载。
   - 发布到创意工坊：在游戏「模组编辑器」新建模组并点「编写代码」得到模组 ID（如 `MOD_xxxxxx`），运行 `mods/prefix-editor/build.sh --workshop MOD_xxxxxx`，把生成的 `MOD_xxxxxx.dll` 放进该模组项目的 `ModCode/ModMain/bin/Release/`，在编辑器里「进入游戏调试」验证后上传。调试前先删除 `Mods/PrefixEditor.dll`，否则两份同时生效。上传前删掉项目里的 `ModCode/ModMain/dll/Assembly-CSharp.dll`（编辑器为 VS 复制的 45 MB 游戏程序集，会被一起上传）。
+- **逆天改命修改**（[FateEditor.cs](mods/fate-editor/FateEditor.cs)）：在「逆天改命」面板顶部加一个「修改逆天改命」按钮；每个已达到的境界（筑基起）各有一条逆天改命，可随时更换、补空或移除。界面直接取用游戏本体的宣纸底、命格牌与突破插画（运行时加载，不打包素材），支持搜索与按入门 / 进阶 / 精通筛选，选中后先看详情再确认；窗口打开时屏蔽大地图快捷键，Esc 或右键只关闭本窗口。可选列表就是原版该境界突破时的候选池（境界范围、触发条件、互斥组、入门→进阶→精通升级链都照原版），另外排除已拥有的和原版刷不出的（权重为 0）。运行 `mods/fate-editor/build.sh --install` 编译并安装，删除 `Mods/FateEditor.dll` 即可卸载。
+  - 发布到创意工坊：同上，构建命令换成 `mods/fate-editor/build.sh --workshop MOD_xxxxxx`；调试前先删除 `Mods/FateEditor.dll`。
 
 ## macOS 运行指南（Bridgeplay）
 
