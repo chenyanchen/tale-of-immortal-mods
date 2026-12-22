@@ -229,6 +229,18 @@ namespace TaleUi
             return Clickable(bg, label, onClick);
         }
 
+        /// <summary>Adds the button that opens a mod's window to the top center of a game panel, once.</summary>
+        internal static void EntryButton(GameObject host, string name, string label, Action onClick)
+        {
+            if (host.transform.Find(name) != null) return;
+            LoadFonts(host);
+            var btn = PaperButton(host.transform, label, 0f, 0f, 240f, 84f, 24, Ink, onClick);
+            btn.gameObject.name = name;
+            var rt = btn.GetComponent<RectTransform>();
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 1f);
+            rt.anchoredPosition = new Vector2(0f, -6f);
+        }
+
         internal static Button SmallButton(Transform parent, string label, float x, float y, float w, float h, Action onClick)
         {
             var bg = AtlasImage(parent, label, "Common", "jingjiebg", x, y, w, h);
@@ -431,6 +443,16 @@ namespace TaleUi
             rt.pivot = new Vector2(0.5f, 0.5f);
             rt.offsetMin = rt.offsetMax = Vector2.zero;
             return rt;
+        }
+
+        internal static void Clear(Transform t)
+        {
+            for (int i = t.childCount - 1; i >= 0; i--)
+            {
+                var child = t.GetChild(i).gameObject;
+                child.SetActive(false); // Destroy is deferred to the end of the frame
+                UnityEngine.Object.Destroy(child);
+            }
         }
     }
 

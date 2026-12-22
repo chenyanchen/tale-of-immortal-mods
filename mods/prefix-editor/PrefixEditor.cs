@@ -171,16 +171,8 @@ namespace PrefixEditor
 
             try
             {
-                if (ui.transform.Find(ButtonName) == null)
-                {
-                    Ui.LogWarning = s => PrefixEditorMod.Log?.Warning(s);
-                    Ui.LoadFonts(ui.gameObject);
-                    var btn = Ui.PaperButton(ui.transform, "修改词条", 0f, 0f, 240f, 84f, 24, Ui.Ink, () => Open(ui, 0));
-                    btn.gameObject.name = ButtonName;
-                    var rt = btn.GetComponent<RectTransform>();
-                    rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 1f);
-                    rt.anchoredPosition = new Vector2(0f, -6f);
-                }
+                Ui.LogWarning = s => PrefixEditorMod.Log?.Warning(s);
+                Ui.EntryButton(ui.gameObject, ButtonName, "修改词条", () => Open(ui, 0));
                 AttachRowHitboxes(ui);
             }
             catch (Exception ex)

@@ -33,7 +33,7 @@ namespace $MOD_ID
 
         public void Destroy()
         {
-            FateEditor.FatePanel.Close();
+            TaleUi.Window.Close();
             harmony?.UnpatchSelf();
         }
     }
@@ -57,6 +57,7 @@ csc -nologo -target:library -optimize+ \
   -r:"$MANAGED_DIR/UnityEngine.TextRenderingModule.dll" \
   -r:"$MANAGED_DIR/UnityEngine.InputLegacyModule.dll" \
   -r:"$MANAGED_DIR/Unity.TextMeshPro.dll" \
+  "$DIR/../shared/GameUi.cs" \
   "$DIR/FateEditor.cs" \
   ${EXTRA_SRC:+"$EXTRA_SRC"}
 
