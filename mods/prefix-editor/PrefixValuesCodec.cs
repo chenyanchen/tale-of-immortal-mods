@@ -177,12 +177,5 @@ namespace PrefixEditor
 
             return s;
         }
-
-        public static string StripRichText(string text)
-        {
-            if (string.IsNullOrEmpty(text))
-                return string.Empty;
-            return AnyTag.Replace(text, string.Empty).Trim();
-        }
     }
 }

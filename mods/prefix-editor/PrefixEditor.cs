@@ -5,6 +5,7 @@ using MelonLoader;
 using TaleUi;
 using UnhollowerBaseLib;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 [assembly: MelonInfo(typeof(PrefixEditor.PrefixEditorMod), "PrefixEditor", "1.1.0", "chenyanchen")]
@@ -267,6 +268,12 @@ namespace PrefixEditor
         private static readonly List<Button> _slotRows = new List<Button>();
         private static readonly List<Text> _slotTexts = new List<Text>(); // parallel to _slotRows
         private static readonly List<Candidate> _candidates = new List<Candidate>();
+
+        // Row being dragged (-1 = none), where it would land, and where inside the row it was grabbed.
+        private static int _dragFrom = -1, _dragTo;
+        private static float _dragGrab;
+        private static Camera _dragCamera;
+
         private static Text _slotCount, _count, _slotTitle, _preview, _tierHint, _rollText, _note;
         private static readonly Button[] _tierButtons = new Button[7];
         private static GameObject _tierMark;
@@ -288,6 +295,7 @@ namespace PrefixEditor
                 return;
             }
             _discardUntil = 0f;
+            _dragFrom = -1;
 
             string name = Ui.StripTags(ui.textName?.text);
             var panel = Window.Open(ui.gameObject, "修改词条",
@@ -462,7 +470,11 @@ namespace PrefixEditor
             for (int i = _slotRows.Count; i < Prefixes.Count; i++)
             {
                 int slot = i;
-                var row = Ui.Row(content, "Slot" + i, SlotW, RowH, false, () => Select(slot));
+                var row = Ui.Row(content, "Slot" + i, SlotW, RowH, false, () =>
+                {
+                    if (_dragFrom < 0) Select(slot); // releasing a drag over its own row also clicks it
+                });
+                Ui.Draggable(row.gameObject, _slotList, e => BeginDrag(slot, e), EndDrag);
                 Ui.Label(row.transform, (i + 1).ToString(), 0f, 0f, 40f, RowH, RowFont, Ui.DimInk, TextAnchor.MiddleCenter);
                 _slotRows.Add(row.GetComponent<Button>());
                 _slotTexts.Add(Ui.Label(row.transform, string.Empty, 46f, 0f, SlotTextW, RowH, RowFont, Ui.Ink, TextAnchor.MiddleLeft));
@@ -481,11 +493,65 @@ namespace PrefixEditor
                 }
                 y += h;
             }
-            _slotCount.text = $"当前词条　{Prefixes.Count} 条";
+            _slotCount.text = $"当前词条　{Prefixes.Count} 条　<size=15><color=#696360>拖动可排序</color></size>";
 
             // Keep the scroll position, but make sure the selected row is visible.
             scroll = Mathf.Min(Mathf.Max(scroll, selectedBottom - _slotList.viewport.sizeDelta.y), selectedTop);
             Ui.SetScroll(_slotList, y, scroll);
+        }
+
+        private static void BeginDrag(int slot, PointerEventData e)
+        {
+            if (slot >= Prefixes.Count) return;
+            _dragCamera = e.pressEventCamera;
+            _dragGrab = Ui.MouseIn(_slotRows[slot].GetComponent<RectTransform>(), _dragCamera).y;
+            _dragFrom = _dragTo = slot;
+            _slotRows[slot].transform.SetAsLastSibling(); // draw above the rows it passes
+            Ui.SetRowDragged(_slotRows[slot]);
+        }
+
+        /// <summary>Per frame while the window is open: moves the dragged row and opens a gap where it would land.</summary>
+        internal static void Tick()
+        {
+            if (_dragFrom < 0 || !Window.IsOpen) return;
+            var content = _slotList.content;
+            float view = _slotList.viewport.sizeDelta.y, total = content.sizeDelta.y;
+
+            // Scroll when the mouse is near the upper or lower edge of the list.
+            float scroll = content.anchoredPosition.y;
+            float inView = Ui.MouseIn(content, _dragCamera).y - scroll;
+            float step = 480f * Time.unscaledDeltaTime;
+            if (inView < RowH * 0.6f) scroll -= step;
+            else if (inView > view - RowH * 0.6f) scroll += step;
+            content.anchoredPosition = new Vector2(0f, Mathf.Clamp(scroll, 0f, Mathf.Max(0f, total - view)));
+
+            var dragged = _slotRows[_dragFrom].GetComponent<RectTransform>();
+            float h = dragged.sizeDelta.y;
+            float top = Mathf.Clamp(Ui.MouseIn(content, _dragCamera).y - _dragGrab, 0f, Mathf.Max(0f, total - h));
+            dragged.anchoredPosition = new Vector2(0f, -top);
+
+            // It lands before the first row whose middle, with the dragged row taken out, is below its top edge.
+            float y = 0f;
+            _dragTo = 0;
+            for (int i = 0; i < Prefixes.Count; i++)
+            {
+                if (i == _dragFrom) continue;
+                var row = _slotRows[i].GetComponent<RectTransform>();
+                bool before = y + row.sizeDelta.y / 2f <= top;
+                row.anchoredPosition = new Vector2(0f, -(before ? y : y + h));
+                if (before) _dragTo++;
+                y += row.sizeDelta.y;
+            }
+        }
+
+        private static void EndDrag()
+        {
+            if (_dragFrom < 0) return;
+            var entry = Prefixes[_dragFrom];
+            Prefixes.RemoveAt(_dragFrom);
+            Prefixes.Insert(_dragTo, entry);
+            _dragFrom = -1;
+            Select(_dragTo);
         }
 
         // One line of text per row; long texts wrap and get a taller row instead of a smaller font.
@@ -642,6 +708,11 @@ namespace PrefixEditor
     [HarmonyPatch(typeof(UIMartialRealize), nameof(UIMartialRealize.Update))]
     internal static class Patch_UIMartialRealize_Update
     {
-        private static bool Prefix() => !Window.CaptureKeys();
+        private static bool Prefix()
+        {
+            if (!Window.CaptureKeys()) return true;
+            Editor.Tick();
+            return false;
+        }
     }
 }

@@ -71,13 +71,11 @@ internal static class PrefixValuesCodecTests
         // Rich-text sanitizer (including real TMPro <size=150%> and <sprite name="..."> tags from game)
         string ugui = PrefixValuesCodec.ToUguiRichText("<link=\"abc\"><u><#FF6161>伤害 +15%</u></link>");
         Assert(ugui == "<color=#FF6161>伤害 +15%</color>", "ugui sanitize: " + ugui);
-        Assert(PrefixValuesCodec.StripRichText(ugui) == "伤害 +15%", "strip rich text");
 
         string realGame = "<color=#FF6161>此技能对<color=#F1FF19>所有敌人</color>造成的伤害提升<size=150%><sprite name=\"shanghaiweili\"><size=100%>7%。</color>";
         string realSanitized = PrefixValuesCodec.ToUguiRichText(realGame);
         Assert(realSanitized == "<color=#FF6161>此技能对<color=#F1FF19>所有敌人</color>造成的伤害提升7%。</color>",
             "real game sanitize: " + realSanitized);
-        Assert(PrefixValuesCodec.StripRichText(realSanitized) == "此技能对所有敌人造成的伤害提升7%。", "real strip");
 
         Assert(PrefixValuesCodec.ToUguiRichText("<#FF616100>a</color>") == "<color=#FF6161>a</color>", "drop color alpha");
         Assert(PrefixValuesCodec.ToUguiRichText("<w>a</w>") == "a", "drop unknown color keys");

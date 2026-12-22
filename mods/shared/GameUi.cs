@@ -2,6 +2,7 @@ using System;
 using HarmonyLib;
 using UnhollowerRuntimeLib;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 // Compiled into each mod that needs it (see build.sh), so every mod stays a single DLL.
@@ -258,6 +259,48 @@ namespace TaleUi
             c.disabledColor = Color.clear;
             c.fadeDuration = 0f; // a new row would otherwise fade in from the image's white
             row.colors = c;
+        }
+
+        /// <summary>Opaque tint for a row that is being dragged over others; undone by SetRowSelected.</summary>
+        internal static void SetRowDragged(Button row)
+        {
+            var c = row.colors;
+            c.normalColor = c.selectedColor = c.highlightedColor = c.pressedColor = new Color(0.80f, 0.71f, 0.54f, 1f);
+            row.colors = c;
+        }
+
+        /// <summary>Left-button drag on a control inside a scroll list. The list keeps the mouse wheel but no longer pans by dragging.</summary>
+        internal static void Draggable(GameObject go, ScrollRect list, Action<PointerEventData> onBegin, Action onEnd)
+        {
+            try
+            {
+                var trigger = go.AddComponent<EventTrigger>();
+                Listen(trigger, EventTriggerType.BeginDrag, e =>
+                {
+                    if (e.button == PointerEventData.InputButton.Left) onBegin(e);
+                });
+                Listen(trigger, EventTriggerType.EndDrag, _ => onEnd());
+                Listen(trigger, EventTriggerType.Scroll, e => list.OnScroll(e)); // EventTrigger swallows the wheel otherwise
+            }
+            catch (Exception ex)
+            {
+                LogWarning($"dragging disabled: {ex}");
+            }
+        }
+
+        private static void Listen(EventTrigger trigger, EventTriggerType type, Action<PointerEventData> handler)
+        {
+            var entry = new EventTrigger.Entry { eventID = type };
+            entry.callback.AddListener((Action<BaseEventData>)(e => Safe(type.ToString(), () => handler(e.Cast<PointerEventData>()))()));
+            trigger.triggers.Add(entry);
+        }
+
+        /// <summary>Mouse position from the top-left corner of a node with a top-left pivot, y down.</summary>
+        internal static Vector2 MouseIn(RectTransform rt, Camera camera)
+        {
+            var mouse = Input.mousePosition;
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(rt, new Vector2(mouse.x, mouse.y), camera, out Vector2 local);
+            return new Vector2(local.x, -local.y);
         }
 
         internal static InputField SearchBox(Transform parent, string placeholder, float x, float y, float w, float h, Action onChanged)
