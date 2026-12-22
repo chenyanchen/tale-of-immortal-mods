@@ -132,6 +132,10 @@ namespace PrefixEditor
             @"<#([0-9A-Fa-f]{6,8})>",
             RegexOptions.Compiled);
 
+        private static readonly Regex ColorAlpha = new Regex(
+            @"(?<=<color=)(#[0-9A-Fa-f]{6})[0-9A-Fa-f]{2}(?=>)",
+            RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
         private static readonly Regex AnyTag = new Regex(
             @"<[^>]+>",
             RegexOptions.Compiled);
@@ -158,6 +162,7 @@ namespace PrefixEditor
                 return string.Empty;
 
             string s = ShorthandColorTag.Replace(text, "<color=#$1>");
+            s = ColorAlpha.Replace(s, "$1"); // always opaque
             s = AnyTag.Replace(s, m => AllowedUguiTag.IsMatch(m.Value) ? m.Value : string.Empty);
 
             int opens = OpenColorTag.Matches(s).Count;

@@ -32,7 +32,8 @@ namespace $MOD_ID
 
         public void Destroy()
         {
-            PrefixEditor.RealizeSession.CloseModal();
+            TaleUi.Window.Close();
+            harmony?.UnpatchSelf();
         }
     }
 }
@@ -61,6 +62,7 @@ csc -nologo -target:library -optimize+ \
   -r:"$MANAGED_DIR/UnityEngine.UIModule.dll" \
   -r:"$MANAGED_DIR/UnityEngine.TextRenderingModule.dll" \
   -r:"$MANAGED_DIR/UnityEngine.InputLegacyModule.dll" \
+  "$DIR/../shared/GameUi.cs" \
   "$DIR/PrefixValuesCodec.cs" \
   "$DIR/PrefixEditor.cs" \
   ${EXTRA_SRC:+"$EXTRA_SRC"}

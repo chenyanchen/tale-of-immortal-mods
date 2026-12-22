@@ -14,7 +14,7 @@
   - 发布到创意工坊：同「功法词条修改」的流程，构建命令换成 `mods/kill-drop-all/build.sh --workshop MOD_xxxxxx`；调试前先删除 `Mods/KillDropAll.dll`。
 - **自动追踪**（[AutoHoming.cs](mods/auto-homing/AutoHoming.cs)）：仅限玩家；直线飞行（轨迹 10、11、15、18 等）和沿朝向飞行（轨迹 21、22、24，如灵叶术）的弹道飞出约 100 距离后以每秒 360° 转向最近的敌人（同原版绝影剑的追踪方式），命中第一个目标或追踪 4 秒后改为直线飞行。回旋（轨迹 14）、本身就追踪的（轨迹 17，如绝影剑）、弹射（轨迹 29）以及不走直线飞行的弹道（如水力四射的激光，轨迹 30）不受影响。只改单发子弹，不改全局配置，出错时该子弹退回直线飞行。运行 `mods/auto-homing/build.sh --install` 编译并安装，删除 `Mods/AutoHoming.dll` 即可卸载。
   - 发布到创意工坊：同上，构建命令换成 `mods/auto-homing/build.sh --workshop MOD_xxxxxx`。
-- **功法词条修改**（[PrefixEditor.cs](mods/prefix-editor/PrefixEditor.cs)）：直接接入功法「参悟」界面，支持武技、绝技、身法、神通与心法；点击任意词条可在该功法合法词条池内搜索替换、调整品质（白–红）与档内数值（1%–100% 满值）或删除词条，顶部工具栏支持添加词条、一键全部满红与撤销本次改动，并同步刷新已装备功法属性。运行 `mods/prefix-editor/build.sh --install` 编译并安装到游戏 `Mods/` 目录，删除 `Mods/PrefixEditor.dll` 即可卸载。
+- **功法词条修改**（[PrefixEditor.cs](mods/prefix-editor/PrefixEditor.cs)）：在功法「参悟」界面点顶部「修改词条」或任意一条词条，打开修改窗口，支持武技、绝技、身法、神通与心法。左侧列出全部词条（可添加、删除、全部拉满、还原），中间是该功法的合法词条池（可搜索，点击即替换），右侧调整品质（白–红）与档内数值（1%–100%）；所有改动先记在草稿里，点「保存修改」才写入，并同步刷新已装备功法属性。界面直接取用游戏本体素材，窗口打开时屏蔽大地图快捷键。运行 `mods/prefix-editor/build.sh --install` 编译并安装到游戏 `Mods/` 目录，删除 `Mods/PrefixEditor.dll` 即可卸载。
   - 发布到创意工坊：在游戏「模组编辑器」新建模组并点「编写代码」得到模组 ID（如 `MOD_xxxxxx`），运行 `mods/prefix-editor/build.sh --workshop MOD_xxxxxx`，把生成的 `MOD_xxxxxx.dll` 放进该模组项目的 `ModCode/ModMain/bin/Release/`，在编辑器里「进入游戏调试」验证后上传。调试前先删除 `Mods/PrefixEditor.dll`，否则两份同时生效。上传前删掉项目里的 `ModCode/ModMain/dll/Assembly-CSharp.dll`（编辑器为 VS 复制的 45 MB 游戏程序集，会被一起上传）。
 
 ## macOS 运行指南（Bridgeplay）

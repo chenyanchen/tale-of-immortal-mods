@@ -79,6 +79,9 @@ internal static class PrefixValuesCodecTests
             "real game sanitize: " + realSanitized);
         Assert(PrefixValuesCodec.StripRichText(realSanitized) == "此技能对所有敌人造成的伤害提升7%。", "real strip");
 
+        Assert(PrefixValuesCodec.ToUguiRichText("<#FF616100>a</color>") == "<color=#FF6161>a</color>", "drop color alpha");
+        Assert(PrefixValuesCodec.ToUguiRichText("<w>a</w>") == "a", "drop unknown color keys");
+
         Console.WriteLine("PrefixValuesCodecTests: ALL PASSED");
         return 0;
     }
