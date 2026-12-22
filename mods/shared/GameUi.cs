@@ -235,6 +235,31 @@ namespace TaleUi
             return Clickable(bg, label, onClick);
         }
 
+        /// <summary>
+        /// Borderless list row: hairline below, tint on hover. Contents go on the returned image; the caller sets position and height.
+        /// </summary>
+        internal static Image Row(Transform parent, string name, float w, float h, bool selected, Action onClick)
+        {
+            var row = Box(parent, name, 0f, 0f, w, h, Color.white);
+            var line = Box(row.transform, "Line", 0f, 0f, 0f, 0f, new Color(0.16f, 0.15f, 0.14f, 0.18f)).GetComponent<RectTransform>();
+            line.anchorMin = line.pivot = Vector2.zero;
+            line.anchorMax = new Vector2(1f, 0f);
+            line.sizeDelta = new Vector2(0f, 1f);
+            SetRowSelected(Clickable(row, name, onClick), selected);
+            return row;
+        }
+
+        internal static void SetRowSelected(Button row, bool selected)
+        {
+            var c = row.colors;
+            c.normalColor = c.selectedColor = new Color(0.60f, 0.43f, 0.12f, selected ? 0.30f : 0f);
+            c.highlightedColor = new Color(0.60f, 0.43f, 0.12f, selected ? 0.36f : 0.14f);
+            c.pressedColor = new Color(0.60f, 0.43f, 0.12f, 0.42f);
+            c.disabledColor = Color.clear;
+            c.fadeDuration = 0f; // a new row would otherwise fade in from the image's white
+            row.colors = c;
+        }
+
         internal static InputField SearchBox(Transform parent, string placeholder, float x, float y, float w, float h, Action onChanged)
         {
             var box = AtlasImage(parent, "Search", "Common", "jingjiebg", x, y, w, h);
@@ -363,16 +388,6 @@ namespace TaleUi
             rt.pivot = new Vector2(0.5f, 0.5f);
             rt.offsetMin = rt.offsetMax = Vector2.zero;
             return rt;
-        }
-
-        internal static void Clear(Transform t)
-        {
-            for (int i = t.childCount - 1; i >= 0; i--)
-            {
-                var child = t.GetChild(i).gameObject;
-                child.SetActive(false); // Destroy is deferred to the end of the frame
-                UnityEngine.Object.Destroy(child);
-            }
         }
     }
 

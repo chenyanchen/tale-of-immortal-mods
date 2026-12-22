@@ -243,8 +243,9 @@ namespace PrefixEditor
     internal static class Editor
     {
         private const int Blank = int.MinValue; // draft slot whose prefix has not been picked yet; dropped on save
-        private const float Pad = 6f; // room for the selection frame inside scroll lists
-        private const float SlotW = 410f, SlotH = 70f, SlotStep = 78f, RowW = 536f, RowH = 58f, RowStep = 66f;
+        // Both lists share top, row height and font size, so rows line up and can be compared across.
+        private const float ListY = 164f, RowH = 40f, SlotW = 500f, SlotTextW = 448f, RowW = 540f, RowTextW = 436f;
+        private const int RowFont = 19;
         private static readonly string[] TierNames = { "", "白", "绿", "蓝", "紫", "橙", "红" };
 
         private class Candidate
@@ -253,8 +254,8 @@ namespace PrefixEditor
             public string Search;
             public GameObject Go;
             public Button Button;
-            public Text Tag;
-            public GameObject Mark;
+            public Text Text, Tag;
+            public CanvasGroup Group;
         }
 
         private static UIMartialRealize _ui;
@@ -263,9 +264,10 @@ namespace PrefixEditor
         private static float _discardUntil;
 
         private static ScrollRect _slotList, _candidateList;
-        private static Text _slotText; // text of the selected card, updated live while dragging the slider
+        private static readonly List<Button> _slotRows = new List<Button>();
+        private static readonly List<Text> _slotTexts = new List<Text>(); // parallel to _slotRows
         private static readonly List<Candidate> _candidates = new List<Candidate>();
-        private static Text _count, _slotTitle, _preview, _tierHint, _rollText, _note;
+        private static Text _slotCount, _count, _slotTitle, _preview, _tierHint, _rollText, _note;
         private static readonly Button[] _tierButtons = new Button[7];
         private static GameObject _tierMark;
         private static Slider _slider;
@@ -436,45 +438,72 @@ namespace PrefixEditor
 
         private static void BuildSlots(Transform panel)
         {
-            _slotList = Ui.ScrollList(panel, 36f - Pad, 112f - Pad, SlotW + 2 * Pad, 600f);
-            Ui.PaperButton(panel, "全部拉满", 36f, 716f, 200f, 90f, 22, Ui.Ink, MaxAll);
-            Ui.PaperButton(panel, "还原", 246f, 716f, 200f, 90f, 22, Ui.Ink, Restore);
+            _slotCount = Ui.Label(panel, string.Empty, 36f, 112f, 300f, 42f, 20, Ui.Ink, TextAnchor.MiddleLeft);
+            Ui.SmallButton(panel, "+ 添加词条", 396f, 112f, 140f, 42f, AddSlot);
+            _slotRows.Clear();
+            _slotTexts.Clear();
+            _slotList = Ui.ScrollList(panel, 36f, ListY, SlotW, 13f * RowH);
+            Ui.PaperButton(panel, "全部拉满", 66f, 716f, 200f, 90f, 22, Ui.Ink, MaxAll);
+            Ui.PaperButton(panel, "还原", 306f, 716f, 200f, 90f, 22, Ui.Ink, Restore);
         }
 
         private static void RefreshSlots()
         {
             var content = _slotList.content;
             float scroll = content.anchoredPosition.y;
-            Ui.Clear(content);
-            _slotText = null;
-            for (int i = 0; i < Prefixes.Count; i++)
+            // Rows are reused: recreating them on every click would flicker.
+            for (int i = _slotRows.Count - 1; i >= Prefixes.Count; i--)
+            {
+                _slotRows[i].gameObject.SetActive(false); // Destroy is deferred to the end of the frame
+                UnityEngine.Object.Destroy(_slotRows[i].gameObject);
+                _slotRows.RemoveAt(i);
+                _slotTexts.RemoveAt(i);
+            }
+            for (int i = _slotRows.Count; i < Prefixes.Count; i++)
             {
                 int slot = i;
-                var card = Ui.Card(content, "Slot" + i, Pad, Pad + i * SlotStep, SlotW, SlotH);
-                Ui.Clickable(card, "slot", () => Select(slot));
-                Ui.Label(card.transform, (i + 1).ToString(), 12f, 0f, 36f, SlotH, 22, Ui.DimInk, TextAnchor.MiddleCenter);
-                var text = Ui.FitLabel(card.transform, Describe(Prefixes[i]), 56f, 8f, SlotW - 76f, SlotH - 16f, 18, TextAnchor.MiddleLeft);
-                if (i != _slot) continue;
-                _slotText = text;
-                Ui.Highlight(card.transform, SlotW, SlotH);
+                var row = Ui.Row(content, "Slot" + i, SlotW, RowH, false, () => Select(slot));
+                Ui.Label(row.transform, (i + 1).ToString(), 0f, 0f, 40f, RowH, RowFont, Ui.DimInk, TextAnchor.MiddleCenter);
+                _slotRows.Add(row.GetComponent<Button>());
+                _slotTexts.Add(Ui.Label(row.transform, string.Empty, 46f, 0f, SlotTextW, RowH, RowFont, Ui.Ink, TextAnchor.MiddleLeft));
             }
-            var add = Ui.Card(content, "Add", Pad, Pad + Prefixes.Count * SlotStep, SlotW, SlotH);
-            Ui.Clickable(add, "add", AddSlot);
-            Ui.Label(add.transform, "+ 添加词条", 0f, 0f, SlotW, SlotH, 20, Ui.DimInk, TextAnchor.MiddleCenter);
 
-            // Keep the scroll position, but make sure the selected card is visible.
-            float view = _slotList.viewport.sizeDelta.y, top = _slot * SlotStep;
-            scroll = Mathf.Clamp(scroll, top + SlotH + 2 * Pad - view, top);
-            Ui.SetScroll(_slotList, (Prefixes.Count + 1) * SlotStep + Pad, scroll);
+            float selectedTop = 0f, selectedBottom = 0f, y = 0f;
+            for (int i = 0; i < Prefixes.Count; i++)
+            {
+                _slotTexts[i].text = Describe(Prefixes[i]);
+                Ui.SetRowSelected(_slotRows[i], i == _slot);
+                float h = PlaceRow(_slotRows[i].gameObject, _slotTexts[i], y, SlotW, SlotTextW);
+                if (i == _slot)
+                {
+                    selectedTop = y;
+                    selectedBottom = y + h;
+                }
+                y += h;
+            }
+            _slotCount.text = $"当前词条　{Prefixes.Count} 条";
+
+            // Keep the scroll position, but make sure the selected row is visible.
+            scroll = Mathf.Min(Mathf.Max(scroll, selectedBottom - _slotList.viewport.sizeDelta.y), selectedTop);
+            Ui.SetScroll(_slotList, y, scroll);
+        }
+
+        // One line of text per row; long texts wrap and get a taller row instead of a smaller font.
+        private static float PlaceRow(GameObject row, Text text, float y, float rowW, float textW)
+        {
+            float h = Mathf.Max(RowH, Mathf.Ceil(text.preferredHeight) + 10f);
+            Ui.Place(row, 0f, y, rowW, h);
+            text.rectTransform.sizeDelta = new Vector2(textW, h);
+            return h;
         }
 
         // --- Middle ---
 
         private static void BuildCandidates(Transform panel)
         {
-            Window.Search = Ui.SearchBox(panel, "搜索词条，如：冷却、伤害、灵力", 474f, 112f, 400f, 42f, () => FilterCandidates(true));
-            _count = Ui.Label(panel, string.Empty, 890f, 112f, 120f, 42f, 16, Ui.DimInk, TextAnchor.MiddleRight);
-            _candidateList = Ui.ScrollList(panel, 474f - Pad, 166f - Pad, RowW + 2 * Pad, 640f);
+            Window.Search = Ui.SearchBox(panel, "搜索词条，如：冷却、伤害、灵力", 564f, 112f, 420f, 42f, () => FilterCandidates(true));
+            _count = Ui.Label(panel, string.Empty, 994f, 112f, 104f, 42f, 16, Ui.DimInk, TextAnchor.MiddleRight);
+            _candidateList = Ui.ScrollList(panel, 564f, ListY, RowW, 16f * RowH);
 
             _candidates.Clear();
             foreach (var item in Martial.Pool(MartialData))
@@ -485,11 +514,11 @@ namespace PrefixEditor
                 if (plain.Length == 0) continue;
 
                 var picked = item;
-                var bg = Ui.Box(_candidateList.content, "Prefix" + item.number, Pad, Pad, RowW, RowH, new Color(0f, 0f, 0f, 0.06f));
-                var row = new Candidate { Item = item, Search = plain, Go = bg.gameObject, Button = Ui.Clickable(bg, "pick", () => Pick(picked)) };
-                Ui.FitLabel(bg.transform, text, 14f, 4f, RowW - 120f, RowH - 8f, 18, TextAnchor.MiddleLeft);
-                row.Tag = Ui.Label(bg.transform, string.Empty, RowW - 100f, 0f, 94f, RowH, 15, Ui.DimInk, TextAnchor.MiddleCenter);
-                row.Mark = Ui.Highlight(bg.transform, RowW, RowH);
+                var bg = Ui.Row(_candidateList.content, "Prefix" + item.number, RowW, RowH, false, () => Pick(picked));
+                var row = new Candidate { Item = item, Search = plain, Go = bg.gameObject, Button = bg.GetComponent<Button>() };
+                row.Text = Ui.Label(bg.transform, text, 12f, 0f, RowTextW, RowH, RowFont, Ui.Ink, TextAnchor.MiddleLeft);
+                row.Tag = Ui.Label(bg.transform, string.Empty, RowW - 88f, 0f, 84f, RowH, 15, Ui.DimInk, TextAnchor.MiddleCenter);
+                row.Group = bg.gameObject.AddComponent<CanvasGroup>();
                 _candidates.Add(row);
             }
             FilterCandidates(true);
@@ -503,8 +532,9 @@ namespace PrefixEditor
                 bool used = UsedElsewhere(c.Item.number);
                 bool blocked = used && c.Item.multi == 0;
                 c.Button.interactable = !blocked;
-                c.Mark.SetActive(c.Item.number == current);
-                c.Tag.text = c.Item.number == current ? "当前" : blocked ? "不可重复" : used ? "已有\n可叠加" : string.Empty;
+                c.Group.alpha = blocked ? 0.45f : 1f;
+                Ui.SetRowSelected(c.Button, c.Item.number == current);
+                c.Tag.text = c.Item.number == current ? "当前" : blocked ? "不可重复" : used ? "可叠加" : string.Empty;
             }
         }
 
@@ -512,21 +542,24 @@ namespace PrefixEditor
         {
             string q = (Window.Search.text ?? string.Empty).Trim();
             int shown = 0;
+            float y = 0f;
             foreach (var c in _candidates)
             {
                 bool on = q.Length == 0 || c.Search.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0;
                 c.Go.SetActive(on);
-                if (on) c.Go.GetComponent<RectTransform>().anchoredPosition = new Vector2(Pad, -Pad - RowStep * shown++);
+                if (!on) continue;
+                shown++;
+                y += PlaceRow(c.Go, c.Text, y, RowW, RowTextW);
             }
             _count.text = shown + " 条";
-            Ui.SetScroll(_candidateList, shown * RowStep + Pad, toTop ? 0f : _candidateList.content.anchoredPosition.y);
+            Ui.SetScroll(_candidateList, y, toTop ? 0f : _candidateList.content.anchoredPosition.y);
         }
 
         // --- Right ---
 
         private static void BuildDetail(Transform panel)
         {
-            const float x = 1056f, w = 448f;
+            const float x = 1132f, w = 372f;
             var card = Ui.Card(panel, "Preview", x, 112f, w, 180f);
             _slotTitle = Ui.Label(card.transform, string.Empty, 22f, 14f, w - 44f, 26f, 16, Ui.DimInk, TextAnchor.MiddleLeft);
             _preview = Ui.FitLabel(card.transform, string.Empty, 22f, 46f, w - 44f, 118f, 22, TextAnchor.UpperLeft);
@@ -536,12 +569,12 @@ namespace PrefixEditor
             for (int t = 1; t <= 6; t++)
             {
                 int tier = t;
-                var chip = Ui.AtlasImage(panel, "Tier" + t, "Common", "daojukuang_" + t, x + (t - 1) * 76f, 350f, 62f, 62f);
-                Ui.Label(chip.transform, TierNames[t], 0f, 0f, 62f, 62f, 24,
+                var chip = Ui.AtlasImage(panel, "Tier" + t, "Common", "daojukuang_" + t, x + (t - 1) * 63f, 350f, 56f, 56f);
+                Ui.Label(chip.transform, TierNames[t], 0f, 0f, 56f, 56f, 22,
                     CommonTool.StrToColor(GameTool.LevelToColor(t, 1)), TextAnchor.MiddleCenter);
                 _tierButtons[t] = Ui.Clickable(chip, "tier", () => Adjust(tier, 0));
             }
-            _tierMark = Ui.Highlight(_tierButtons[1].transform, 62f, 62f);
+            _tierMark = Ui.Highlight(_tierButtons[1].transform, 56f, 56f);
 
             Ui.Label(panel, "数值", x, 436f, 80f, 36f, 20, Ui.Ink, TextAnchor.MiddleLeft);
             _rollText = Ui.Label(panel, string.Empty, x + 70f, 436f, w - 70f, 36f, 20, Ui.Ink, TextAnchor.MiddleLeft);
@@ -549,14 +582,14 @@ namespace PrefixEditor
             {
                 if (!_settingSlider) Adjust(0, PrefixValuesCodec.Clamp(Mathf.RoundToInt(v), 1, 100));
             });
-            Ui.SmallButton(panel, "最低", x, 520f, 94f, 40f, () => Adjust(0, 1));
-            Ui.SmallButton(panel, "一半", x + 104f, 520f, 94f, 40f, () => Adjust(0, 50));
-            Ui.SmallButton(panel, "满值", x + 208f, 520f, 94f, 40f, () => Adjust(0, 100));
-            Ui.SmallButton(panel, "最高品质满值", x + 312f, 520f, 136f, 40f, () => Adjust(6, 100));
+            Ui.SmallButton(panel, "最低", x, 520f, 74f, 40f, () => Adjust(0, 1));
+            Ui.SmallButton(panel, "一半", x + 82f, 520f, 74f, 40f, () => Adjust(0, 50));
+            Ui.SmallButton(panel, "满值", x + 164f, 520f, 74f, 40f, () => Adjust(0, 100));
+            Ui.SmallButton(panel, "最高品质满值", x + 246f, 520f, 126f, 40f, () => Adjust(6, 100));
             _note = Ui.Label(panel, string.Empty, x, 580f, w, 70f, 16, Ui.RedInk, TextAnchor.UpperLeft);
 
-            _deleteButton = Ui.PaperButton(panel, "删除此条", x, 716f, 200f, 90f, 22, Ui.RedInk, DeleteSlot);
-            Ui.PaperButton(panel, "保存修改", x + 226f, 716f, 222f, 90f, 24, Ui.Ink, Save);
+            _deleteButton = Ui.PaperButton(panel, "删除此条", x - 8f, 716f, 180f, 90f, 22, Ui.RedInk, DeleteSlot);
+            Ui.PaperButton(panel, "保存修改", x + 180f, 716f, 200f, 90f, 24, Ui.Ink, Save);
         }
 
         // Updates in place: rebuilding would interrupt a slider drag.
@@ -567,7 +600,7 @@ namespace PrefixEditor
             string text = valid ? Describe(Prefixes[_slot]) : "从左侧选择或添加一条词条";
             _slotTitle.text = valid ? $"第 {_slot + 1} 条" : string.Empty;
             _preview.text = text;
-            if (_slotText != null) _slotText.text = text;
+            if (valid) _slotTexts[_slot].text = text;
             _deleteButton.interactable = valid && Prefixes.Count > 1;
 
             int min = 0, max = 0, tier = 0, roll = 1;
