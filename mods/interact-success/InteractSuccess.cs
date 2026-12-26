@@ -23,9 +23,12 @@ namespace InteractSuccess
         {
             UnitActionFeedback1003 askfor; UnitActionFeedback1020 give; UnitActionFeedback1012 drill;
             UnitActionFeedback1031 trains; UnitActionFeedback1037 discovery; UnitActionFeedback118 invite;
-            UnitActionFeedback104 relation;
+            UnitActionFeedback104 relation; UnitActionFeedback1020Sub giveHero; UnitActionFeedback111 giveCloth;
             if ((askfor = fb.TryCast<UnitActionFeedback1003>()) != null) return askfor.askforUnit;       // 索要
             if ((give = fb.TryCast<UnitActionFeedback1020>()) != null) return give.giveUnit;             // 赠礼
+            // 赠礼 asks these first; a refusal here keeps the item out of UnitActionRoleGive.receiveProps, so it is never handed over
+            if ((giveHero = fb.TryCast<UnitActionFeedback1020Sub>()) != null) return giveHero.giveUnit;  // 赠礼给无关系的天骄
+            if ((giveCloth = fb.TryCast<UnitActionFeedback111>()) != null) return giveCloth.giveUnit;    // 赠送衣物
             if ((drill = fb.TryCast<UnitActionFeedback1012>()) != null) return drill.drillUnit;          // 切磋
             if ((trains = fb.TryCast<UnitActionFeedback1031>()) != null) return trains.trainsUnit;       // 双修
             if ((discovery = fb.TryCast<UnitActionFeedback1037>()) != null) return discovery.discoveryUnit;
